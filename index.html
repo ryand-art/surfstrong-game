@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SurfStrong with Jerson</title>
 <meta name="claude:search" content="An endless side-scrolling surf game in a retro neon synthwave style. The player surfs a wave, jumping over sharks, floating sea birds and fishing boats, doing 360 spins, backflips and grabs, and grinding on rails and piers to build combos. It has a learner mode, numbered levels with short story cards in between, thumb controls in landscape on phones and keyboard controls on desktop. Jerson shouts quick Spanish callouts like Olé and Apúrate. Similar to an endless runner or arcade surf game.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0221">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SurfStrong">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Teko:wght@500;700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +63,8 @@ body.touch .pad{display:flex}
       @keyframes bob{50%{transform:translateY(-5px) rotate(-1deg)}}
       .menu h1{font-size:clamp(30px,9vh,62px)}
       @media (max-height:430px){.menu .keys{display:none}.menu .chip{margin:2px 0 4px}}
+      .inst{display:block;margin:10px auto 0;font:700 clamp(16px,4vh,20px)/1 Teko,sans-serif;letter-spacing:1.5px;color:var(--cyan);background:none;border:2px solid var(--cyan);border-radius:999px;padding:.45em 1.2em .3em;cursor:pointer;box-shadow:0 0 12px #22e0ff55}
+      .inst:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
       .big{font:700 clamp(30px,8vh,46px)/1 Teko,sans-serif;color:var(--yel)}
       #hb{position:absolute;top:10px;right:12px;display:flex;gap:8px;z-index:4}
       #hb button{width:40px;height:40px;border-radius:50%;border:2px solid var(--pink);background:#0d0221cc;color:var(--lime);font:700 18px Teko,sans-serif;cursor:pointer}
@@ -67,7 +77,14 @@ body.touch .pad{display:flex}
       <h1>SURFSTRONG</h1>
       <div class="chip">with Jerson</div>
       <div class="row"><button class="btn" id="bPlay">PLAY</button><button class="btn alt" id="bNew">START OVER</button></div>
+      <button class="inst" id="bInstall" hidden>ADD TO HOME SCREEN</button>
       <div class="keys" id="keys"></div>
+    </div></div>
+
+    <div class="ov" id="ovIOS"><div class="card">
+      <h2>Install SurfStrong</h2>
+      <p>Tap the <b>Share</b> button in Safari's toolbar, then choose <b>Add to Home Screen</b>. Jerson's icon will show up with your apps.</p>
+      <button class="btn" id="bIOSok">GOT IT</button>
     </div></div>
 
     <div class="ov" id="ovStory"><div class="card">
@@ -304,6 +321,25 @@ $('bPause').onclick=()=>mode==='play'?pause():resume();
 $('bMute').onclick=()=>{initAudio();setMute(!muted)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 refreshMenu();
+
+// ---------- install as an app ----------
+{
+  const top=(()=>{try{return window.top===window}catch(e){return false}})();
+  const standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
+  const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let deferred=null;const b=$('bInstall');
+  if(top&&'serviceWorker' in navigator&&window.isSecureContext){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(top&&!standalone)b.hidden=false});
+  addEventListener('appinstalled',()=>{b.hidden=true;deferred=null});
+  if(top&&!standalone&&iOS&&window.isSecureContext)b.hidden=false;
+  b.onclick=async()=>{
+    if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;b.hidden=true}
+    else if(iOS)show('ovIOS');
+  };
+  $('bIOSok').onclick=goMenu;
+}
 
 // ---------- input ----------
 function act(a,down){
