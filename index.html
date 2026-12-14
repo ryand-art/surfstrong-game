@@ -294,7 +294,10 @@ function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^es/i.te
   esVoice=v.find(x=>/es[-_](MX|US|419|SV)/i.test(x.lang))||v[0]||null;
   const e=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));enVoice=e.find(x=>/en[-_]US/i.test(x.lang))||e[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+// Trick comments only every 3 to 5 tricks, so Jerson isn't talking after every move
+let trickTalk=3+Math.floor(Math.random()*3);
 function say(kind,force){
+  if(kind==='trick'||kind==='big'||kind==='grind'||kind==='close'){if(--trickTalk>0)return;trickTalk=3+Math.floor(Math.random()*3);force=true}
   const now=performance.now()/1000;if(!force&&now-lastSay<1.1)return;lastSay=now;
   const list=SAY[kind],txt=list[Math.floor(Math.random()*list.length)];
   callout={t:txt,life:1.3,big:kind==='big'||kind==='done'};
