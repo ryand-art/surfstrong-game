@@ -24,10 +24,18 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1
 #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
 canvas{display:block;border-radius:14px;box-shadow:0 0 0 2px var(--pink),0 0 28px #ff2e9366}
 .pad{display:none;flex:0 0 clamp(108px,19vw,190px);flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+/* Phones: the game fills the whole screen height; thumb buttons float over the edges */
+body.touch #stage{position:fixed;inset:0}
+body.touch canvas{border-radius:0;box-shadow:none}
+body.touch .pad{position:fixed;top:0;bottom:0;z-index:3;gap:2.5vh;pointer-events:none;padding:0 max(6px,env(safe-area-inset-left))}
+body.touch #padL{left:0}
+body.touch #padR{right:0;padding:0 max(6px,env(safe-area-inset-right))}
+body.touch .pad .pb{pointer-events:auto;opacity:.86}
+body.touch .pad small{display:none}
 body.touch .pad{display:flex}
-.pb{width:min(15vw,23vh,124px);aspect-ratio:1;border-radius:50%;border:3px solid #fff3;font:700 clamp(22px,5vh,32px)/1 Teko,sans-serif;letter-spacing:1px;color:#120326;touch-action:none;transition:transform .06s}
+.pb{width:min(13vw,22vh,112px);aspect-ratio:1;border-radius:50%;border:3px solid #fff3;font:700 clamp(22px,5vh,32px)/1 Teko,sans-serif;letter-spacing:1px;color:#120326;touch-action:none;transition:transform .06s}
 .pb.on{transform:scale(.9);filter:brightness(1.25)}
-.pb.j{width:min(17vw,36vh,150px);background:linear-gradient(135deg,#8cff2e,#ffe74c);box-shadow:0 0 22px #a6ff3a88}
+.pb.j{width:min(15vw,30vh,132px);background:linear-gradient(135deg,#8cff2e,#ffe74c);box-shadow:0 0 22px #a6ff3a88}
 .pb.g{background:linear-gradient(135deg,#ff2e93,#ff7ac0);box-shadow:0 0 18px #ff2e9388;color:#fff}
 .pb.f{background:linear-gradient(135deg,#ffe74c,#ffb13b);box-shadow:0 0 18px #ffe74c88}
 .pb.s{background:linear-gradient(135deg,#22e0ff,#8af6ff);box-shadow:0 0 18px #22e0ff88}
@@ -151,7 +159,7 @@ let unlocked=store.get('lvl',0),best=store.get('best',0),muted=store.get('mute',
 let scaleF=1;
 function fit(){
   const r=$('stage').getBoundingClientRect();
-  let w=r.width-12,h=r.height-12;
+  const m=isTouch?0:12;let w=r.width-m,h=r.height-m;
   if(w/h>16/9)w=h*16/9;else h=w*9/16;
   cv.style.width=w+'px';cv.style.height=h+'px';
   const dpr=Math.min(2,window.devicePixelRatio||1);
