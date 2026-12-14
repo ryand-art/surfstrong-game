@@ -38,6 +38,11 @@ body.touch .pad{display:flex}
 .pb.j{width:min(15vw,30vh,132px);background:linear-gradient(135deg,#8cff2e,#ffe74c);box-shadow:0 0 22px #a6ff3a88}
 .pb.g{background:linear-gradient(135deg,#ff2e93,#ff7ac0);box-shadow:0 0 18px #ff2e9388;color:#fff}
 .pb.f{background:linear-gradient(135deg,#ffe74c,#ffb13b);box-shadow:0 0 18px #ffe74c88}
+.pb.g{position:relative}
+.pb .ga{position:absolute;font-style:normal;font-size:clamp(9px,2.3vh,13px);color:#fff;opacity:.8;line-height:1;pointer-events:none}
+.ga.u{top:8%;left:50%;transform:translateX(-50%)}.ga.d{bottom:8%;left:50%;transform:translateX(-50%)}
+.ga.l{left:9%;top:50%;transform:translateY(-50%)}.ga.r{right:9%;top:50%;transform:translateY(-50%)}
+.pb.g.long .gl{font-size:.6em;letter-spacing:0}
 .pb.s{background:linear-gradient(135deg,#22e0ff,#8af6ff);box-shadow:0 0 18px #22e0ff88}
 .pad small{white-space:nowrap;font:500 15px Teko,sans-serif;color:#fff9;letter-spacing:1px;margin-top:-3vh}
 </style>
@@ -125,7 +130,7 @@ body.touch .pad{display:flex}
   <div class="pad" id="padR">
     <button class="pb s" data-act="spin">SPIN</button>
     <button class="pb f" data-act="flip">FLIP</button>
-    <button class="pb g" data-act="grab">GRAB</button>
+    <button class="pb g" data-act="grab"><span class="gl">GRAB</span><i class="ga u">▲</i><i class="ga d">▼</i><i class="ga l">◀</i><i class="ga r">▶</i></button>
       </div>
 </div>
 
@@ -149,8 +154,8 @@ const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window)
 document.body.classList.toggle('touch',isTouch);
 const K=isTouch?{jump:'JUMP',spin:'SPIN',flip:'FLIP',grab:'GRAB'}:{jump:'SPACE',spin:'K',flip:'L',grab:'J'};
 $('keys').textContent=isTouch
-  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB. Land on rails to grind, then trick off them for a combo.'
-  :'SPACE jump (hold to go higher) · K spin · L flip · J grab (hold) · land on rails to grind, trick off them for a combo · P pause';
+  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB (swipe GRAB for Superman, Crail, Seatbelt, Method). Land on rails to grind, then trick off them for a combo.'
+  :'SPACE jump (hold to go higher) · K spin · L flip · J grab (hold, + arrows for Superman/Crail/Seatbelt/Method) · land on rails to grind, trick off them for a combo · P pause';
 
 const store={get(k,d){try{const v=localStorage.getItem('ssg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem('ssg_'+k,JSON.stringify(v))}catch(e){}}};
@@ -184,8 +189,8 @@ function cfg(l){return{target:l===0?300:450+l*150,speed:260+Math.min(l,12)*35,ra
   minGap:Math.max(300,640-l*50),varGap:Math.max(200,420-l*20)}}
 const TIPS={
  0:[{d:0,t:`Tap ${K.jump} to hop over the birds`},{d:70,t:`Hold ${K.jump} to jump higher`},{d:120,t:`In the air, tap ${K.spin} for a 360`},{d:180,t:`Tap ${K.flip} in the air for a backflip`},{d:240,t:`Hold ${K.grab} in the air, let go before you land`}],
- 1:[{d:0,t:'Land on the pink rail to grind it'},{d:60,t:`Hold ${K.jump} to clear the fishing boats`},{d:130,t:'Grab onto a rail, grind, then trick off it: one big combo'}],
- 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
+ 1:[{d:0,t:'Land on the pink rail to grind it'},{d:60,t:`Hold ${K.jump} to clear the fishing boats`},{d:130,t:'Grab onto a rail, grind, then trick off it: one big combo'},{d:200,t:isTouch?'Hold GRAB and swipe up for a Superman!':'Hold J and press Up for a Superman!'}],
+ 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:45,t:isTouch?'Swipe GRAB: up Superman, right Crail, left Seatbelt, down Method':'Hold J + arrows: up Superman, right Crail, left Seatbelt, down Method'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
  3:[{d:0,t:'Rail stairs: pop from each rail up to the next one'},{d:120,t:`Hold ${K.jump} to get up on the pier and grind`}],
  5:[{d:0,t:'Three-rail stairs now. Keep climbing!'}]
 };
@@ -196,7 +201,10 @@ let mode='menu',level=0,C=cfg(0),score=0,levelStartScore=0,lives=3,dist=0,scroll
 const freshP=(inv=0)=>({state:'ride',y:WATER,vy:0,spin:0,spinT:0,flip:0,flipT:0,air:null,grind:null,chain:null,wipeT:0,inv});
 let P=freshP();
 let rideCheer=12,halfSaid=false,objs=[],parts=[],pops=[],gap=600,shake=0,tip=null,tipIdx=0,grindTick=0;
-const inp={jump:false,grab:false};
+const inp={jump:false,grab:false,gtype:'indie'};
+const GRABS={indie:{name:'INDIE',mult:1},superman:{name:'SUPERMAN',mult:1.8},crail:{name:'CRAIL',mult:1.35},seatbelt:{name:'SEATBELT',mult:1.35},method:{name:'METHOD',mult:1.25}};
+const GDIR={ArrowUp:'superman',KeyW:'superman',ArrowDown:'method',KeyS:'method',ArrowLeft:'seatbelt',KeyA:'seatbelt',ArrowRight:'crail',KeyD:'crail'};
+let setGrab=g=>{inp.gtype=g};
 const stars=Array.from({length:80},()=>({x:Math.random()*W0,y:Math.random()*(HZ-30),r:Math.random()*1.4+.3,p:Math.random()*6}));
 const waterY=x=>WATER+Math.sin(x*.011+t*1.8)*5;
 
@@ -354,7 +362,7 @@ function act(a,down){
   if(a==='jump'){inp.jump=down;if(down&&mode==='play'&&(P.state==='ride'||P.state==='grind'))doJump()}
   else if(a==='spin'){if(down&&mode==='play'&&P.state==='air'){P.spinT+=360;sfx.spin()}}
   else if(a==='flip'){if(down&&mode==='play'&&P.state==='air'){P.flipT+=360;sfx.spin()}}
-  else if(a==='grab')inp.grab=down;
+  else if(a==='grab'){inp.grab=down;if(!down)setGrab('indie')}
 }
 document.querySelectorAll('[data-act]').forEach(b=>{
   const a=b.dataset.act;
@@ -363,6 +371,13 @@ document.querySelectorAll('[data-act]').forEach(b=>{
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
+{const gb=document.querySelector('[data-act="grab"]'),gl=gb&&gb.querySelector('.gl');
+  if(gb&&gl){let sx=0,sy=0;
+    setGrab=g=>{inp.gtype=g;gl.textContent=g==='indie'?'GRAB':GRABS[g].name;gb.classList.toggle('long',g!=='indie')};
+    gb.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;setGrab('indie')});
+    gb.addEventListener('pointermove',e=>{if(!inp.grab)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(Math.hypot(dx,dy)<gb.offsetWidth*.22)return setGrab('indie');
+      setGrab(Math.abs(dy)>Math.abs(dx)?(dy<0?'superman':'method'):(dx>0?'crail':'seatbelt'))});}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();act('jump',true)});
 cv.addEventListener('pointerup',()=>act('jump',false));
 document.addEventListener('pointerdown',initAudio,{once:false});
@@ -371,9 +386,10 @@ addEventListener('keydown',e=>{
   initAudio();
   if((e.code==='Space'||e.code==='Enter')&&mode!=='play'){const b=document.querySelector('.ov.on .btn');if(b){e.preventDefault();b.click()}return}
   if(e.code==='KeyP'||e.code==='Escape'){mode==='play'?pause():resume();return}
+  if(inp.grab&&GDIR[e.code]){e.preventDefault();setGrab(GDIR[e.code]);return}
   const a=KEYMAP[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;act(a,true);
 });
-addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a&&a!=='spin')act(a,false)});
+addEventListener('keyup',e=>{if(inp.grab&&GDIR[e.code])return;const a=KEYMAP[e.code];if(a&&a!=='spin')act(a,false)});
 
 // ---------- game logic ----------
 function pop(text,color,y){y=Math.max(178,y??P.y-120);let n=0;while(n++<6&&pops.some(q=>Math.abs(q.y-y)<26))y+=28;pops.push({text,color,x:SX+30,y,life:1.5})}
@@ -409,7 +425,7 @@ function bank(spins,flips,quiet){
   const a=P.air||{grab:0,clears:[]},names=[];let pts=0;
   if(spins>0){pts+=500*spins;names.push(spins===1?'360':(spins*360)+'')}
   if(flips>0){pts+=700*flips;names.push(flips===1?'BACKFLIP':flips===2?'DOUBLE BACKFLIP':flips+'X BACKFLIP')}
-  if(a.grab>.15){pts+=150+Math.round(a.grab*400);names.push('GRAB')}
+  if(a.grab>.15){const gt=a.gt||{indie:a.grab},top=Object.keys(gt).sort((x,y)=>gt[y]-gt[x])[0]||'indie',G=GRABS[top]||GRABS.indie;pts+=Math.round((150+a.grab*400)*G.mult);names.push(G.name)}
   a.clears.forEach(c=>{pts+=150;names.push(CLEAR[c])});
   P.air={grab:0,clears:[]};
   if(!pts)return;
@@ -478,7 +494,7 @@ function update(dt){
     P.vy+=g*dt;P.y+=P.vy*dt;
     if(P.spinT>P.spin)P.spin=Math.min(P.spinT,P.spin+1000*dt);
     if(P.flipT>P.flip)P.flip=Math.min(P.flipT,P.flip+900*dt);
-    if(inp.grab)P.air.grab+=dt;
+    if(inp.grab){P.air.grab+=dt;const gt=P.air.gt||(P.air.gt={});gt[inp.gtype]=(gt[inp.gtype]||0)+dt}
     for(const o of objs){
       if((o.type==='rail'||o.type==='pier')&&P.vy>0&&prev<=o.top+2&&P.y>=o.top&&SX>=o.x+4&&SX<=o.x+o.w-4){P.y=o.top;land(o);break}
     }
@@ -637,29 +653,16 @@ function drawPier(o){
   ctx.fillStyle='#6e4128';ctx.fillRect(o.x,y,o.w,14);ctx.fillStyle='#c7864a';ctx.fillRect(o.x,y,o.w,4);
   ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;for(let px=o.x+24;px<o.x+o.w;px+=24){ctx.beginPath();ctx.moveTo(px,y+4);ctx.lineTo(px,y+14);ctx.stroke()}
 }
-function drawJerson(x,y,rot,grab,alpha,spin=0){
-  const skin='#b06a3b';
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y-34);ctx.rotate(rot*Math.PI/180);if(spin){const k=Math.cos(spin*Math.PI/180);ctx.scale(Math.abs(k)<.12?(k<0?-.12:.12):k,1)}ctx.translate(0,34);
-  ctx.lineCap='round';ctx.lineJoin='round';
-  const c=grab?12:2+Math.sin(t*5)*1.5;
-  ctx.save();ctx.rotate(-.04);
+function drawBoard(rot,dx,dy){
+  ctx.save();ctx.translate(dx,dy);ctx.rotate(-.04+rot);
   const g=ctx.createLinearGradient(-50,0,56,0);g.addColorStop(0,'#a6ff3a');g.addColorStop(1,'#e8ff4d');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-48,-5);ctx.quadraticCurveTo(-50,-11,-36,-11);ctx.lineTo(30,-11);ctx.quadraticCurveTo(54,-10,56,-5);
   ctx.quadraticCurveTo(52,0,30,0);ctx.lineTo(-36,0);ctx.quadraticCurveTo(-50,0,-48,-5);ctx.fill();
   ctx.strokeStyle='#ff2e93';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-30,-6);ctx.lineTo(-6,-8);ctx.lineTo(2,-3.5);ctx.lineTo(30,-7);ctx.stroke();
   poly([-38,0,-31,8,-26,0],'#1b0a33');
   ctx.restore();
-  const hy=-40+c,kb=[-17,-25+c*.6],kf=[18,-26+c*.6];
-  line(-16,-11,kb[0],kb[1],skin,7);line(16,-11,kf[0],kf[1],skin,7);
-  line(-5,hy,kb[0],kb[1],'#ff2e93',12);line(6,hy,kf[0],kf[1],'#ff2e93',12);
-  circ(-10,hy+8,2,'#ffe74c');circ(12,hy+9,2,'#a6ff3a');circ(2,hy+3,1.8,'#ffe74c');
-  poly([-10,hy+2,11,hy+2,14,-62+c,-6,-64+c],'#16101c');
-  ctx.strokeStyle='#22e0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(4,-52+c,3,0,Math.PI*2);ctx.stroke();
-  if(grab){ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(11,-60+c);ctx.lineTo(21,-40+c);ctx.lineTo(23,-13);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-5,-60+c);ctx.lineTo(-20,-58+c);ctx.lineTo(-30,-66+c);ctx.stroke();circ(23,-13,3.5,skin);circ(-30,-66+c,3.5,skin)}
-  else{ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(11,-60+c);ctx.lineTo(25,-55+c);ctx.lineTo(36,-60+c);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-5,-60+c);ctx.lineTo(-19,-50+c);ctx.lineTo(-30,-44+c);ctx.stroke();circ(36,-60+c,3.5,skin);circ(-30,-44+c,3.5,skin)}
-  const hx=5,hd=-76+c;
+}
+function drawHead(hx,hd,skin){
   [[-9,-6],[-3,-10],[4,-11],[10,-8],[-11,1],[-9,7],[-12,-3]].forEach(([a,b2])=>circ(hx+a,hd+b2,5.6,'#24130a'));
   circ(hx,hd,10.5,skin);
   [[-2,-10],[5,-11],[-7,-8]].forEach(([a,b2])=>circ(hx+a,hd+b2,4.6,'#24130a'));
@@ -668,6 +671,45 @@ function drawJerson(x,y,rot,grab,alpha,spin=0){
   ctx.fillStyle='#a6ff3a';ctx.fillRect(hx+1,hd-7.5,2,1.2);
   circ(hx+7,hd-1,1.4,'#1a0d06');ell(hx+7,hd+3,3.6,1.3,'#24130a');
   ctx.strokeStyle='#1a0d06';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(hx+6,hd+4,3.2,.15*Math.PI,.85*Math.PI);ctx.stroke();
+}
+function arm(pts,skin){ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke();circ(pts[pts.length-2],pts[pts.length-1],3.5,skin)}
+// grab: false (riding), or 'indie' | 'superman' | 'crail' | 'seatbelt' | 'method'
+function drawJerson(x,y,rot,grab,alpha,spin=0){
+  const skin='#b06a3b';
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y-34);ctx.rotate(rot*Math.PI/180);if(spin){const k=Math.cos(spin*Math.PI/180);ctx.scale(Math.abs(k)<.12?(k<0?-.12:.12):k,1)}ctx.translate(0,34);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  if(grab==='superman'){
+    // Feet off the board, body stretched out flat above it, both hands on the nose
+    const b=Math.sin(t*12)*1.2,sy=-34+b;
+    drawBoard(0,0,0);
+    line(-8,sy+1,-30,sy-7,'#ff2e93',12);line(-30,sy-7,-52,sy-13,skin,7);
+    line(-6,sy+6,-29,sy+3,'#ff2e93',12);line(-29,sy+3,-50,sy+1,skin,7);
+    circ(-22,sy-3,2,'#ffe74c');circ(-20,sy+4,2,'#a6ff3a');
+    poly([-10,sy-6,24,sy-11,27,sy+3,-8,sy+8],'#16101c');
+    ctx.strokeStyle='#22e0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(8,sy,3,0,Math.PI*2);ctx.stroke();
+    arm([22,sy-7,40,sy+4,51,-8],skin);arm([19,sy+1,35,sy+12,46,-7],skin);
+    drawHead(33,sy-15,skin);
+    ctx.restore();return;
+  }
+  const c=grab?(grab==='indie'?12:14):2+Math.sin(t*5)*1.5;
+  // Method: the board is poked out behind with the tail kicked up
+  const bRot=grab==='method'?.62:0,bDx=grab==='method'?-26:0,bDy=grab==='method'?-22:0,ang=-.04+bRot;
+  const bp=(px,py)=>[bDx+px*Math.cos(ang)-py*Math.sin(ang),bDy+px*Math.sin(ang)+py*Math.cos(ang)];
+  drawBoard(bRot,bDx,bDy);
+  const hy=-40+c,fb=bp(-16,-11),ff=bp(16,-11);
+  const kb=bRot?[(fb[0]-5)/2-6,(fb[1]+hy)/2-2]:[-17,-25+c*.6],kf=bRot?[(ff[0]+6)/2+6,(ff[1]+hy)/2+1]:[18,-26+c*.6];
+  line(fb[0],fb[1],kb[0],kb[1],skin,7);line(ff[0],ff[1],kf[0],kf[1],skin,7);
+  line(-5,hy,kb[0],kb[1],'#ff2e93',12);line(6,hy,kf[0],kf[1],'#ff2e93',12);
+  circ(-10,hy+8,2,'#ffe74c');circ(12,hy+9,2,'#a6ff3a');circ(2,hy+3,1.8,'#ffe74c');
+  poly([-10,hy+2,11,hy+2,14,-62+c,-6,-64+c],'#16101c');
+  ctx.strokeStyle='#22e0ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(4,-52+c,3,0,Math.PI*2);ctx.stroke();
+  const FS=[11,-60+c],BS=[-5,-60+c];
+  if(grab==='indie'){arm([...FS,21,-40+c,23,-13],skin);arm([...BS,-20,-58+c,-30,-66+c],skin)}
+  else if(grab==='crail'){const n=bp(48,-7);arm([...BS,18,-42+c,n[0],n[1]],skin);arm([...FS,24,-70+c,16,-84+c],skin)}
+  else if(grab==='seatbelt'){const tl=bp(-42,-7);arm([...FS,-6,-40+c,tl[0],tl[1]],skin);arm([...BS,-18,-68+c,-26,-80+c],skin)}
+  else if(grab==='method'){const h=bp(-2,-1);arm([...FS,6,-42+c,h[0],h[1]],skin);arm([...BS,-22,-62+c,-36,-58+c],skin)}
+  else{arm([...FS,25,-55+c,36,-60+c],skin);arm([...BS,-19,-50+c,-30,-44+c],skin)}
+  drawHead(5,-76+c,skin);
   ctx.restore();
 }
 function drawHUD(){
@@ -700,7 +742,7 @@ function render(){
   if(playing)for(const o of objs){if(o.type==='bird')drawBird(o);else if(o.type==='shark')drawShark(o);else if(o.type==='panga')drawPanga(o)}
   drawCurl();
   const blink=P.inv>0&&Math.floor(t*12)%2===0;
-  drawJerson(SX,P.y,-P.flip,mode==='play'&&P.state==='air'&&inp.grab,blink?.35:1,P.spin);
+  drawJerson(SX,P.y,-P.flip,((mode==='play'||mode==='paused')&&P.state==='air'&&inp.grab)?inp.gtype:false,blink?.35:1,P.spin);
   for(const p of parts){ctx.globalAlpha=Math.max(0,p.life/p.max);circ(p.x,p.y,p.r,p.c)}
   ctx.globalAlpha=1;
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*1.5);txt(p.text,p.x,p.y,26,p.color);ctx.globalAlpha=1}
