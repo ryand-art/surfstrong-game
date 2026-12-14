@@ -38,11 +38,25 @@ body.touch .pad{display:flex}
 .pb.j{width:min(15vw,30vh,132px);background:linear-gradient(135deg,#8cff2e,#ffe74c);box-shadow:0 0 22px #a6ff3a88}
 .pb.g{background:linear-gradient(135deg,#ff2e93,#ff7ac0);box-shadow:0 0 18px #ff2e9388;color:#fff}
 .pb.f{background:linear-gradient(135deg,#ffe74c,#ffb13b);box-shadow:0 0 18px #ffe74c88}
-.pb.g{position:relative}
-.pb .ga{position:absolute;font-style:normal;font-size:clamp(9px,2.3vh,13px);color:#fff;opacity:.8;line-height:1;pointer-events:none}
-.ga.u{top:8%;left:50%;transform:translateX(-50%)}.ga.d{bottom:8%;left:50%;transform:translateX(-50%)}
-.ga.l{left:9%;top:50%;transform:translateY(-50%)}.ga.r{right:9%;top:50%;transform:translateY(-50%)}
-.pb.g.long .gl{font-size:.6em;letter-spacing:0}
+.pb.g{position:relative;overflow:hidden;width:min(17vw,32vh,146px);padding:0;background:#ff5aa8;background-image:conic-gradient(from 45deg,#fff6 0 1.2deg,transparent 1.2deg 90deg,#fff6 90deg 91.2deg,transparent 91.2deg 180deg,#fff6 180deg 181.2deg,transparent 181.2deg 270deg,#fff6 270deg 271.2deg,transparent 271.2deg)}
+.pb.g.on{transform:none;filter:none}
+.pb.g .gh{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.pb.g[data-z=superman] .gh{background:conic-gradient(from -45deg,#fff8 0 90deg,transparent 90deg)}
+.pb.g[data-z=crail] .gh{background:conic-gradient(from 45deg,#fff8 0 90deg,transparent 90deg)}
+.pb.g[data-z=method] .gh{background:conic-gradient(from 135deg,#fff8 0 90deg,transparent 90deg)}
+.pb.g[data-z=seatbelt] .gh{background:conic-gradient(from 225deg,#fff8 0 90deg,transparent 90deg)}
+.pb.g .gz{position:absolute;font-style:normal;color:#fff;line-height:1;pointer-events:none;display:flex;align-items:center;gap:1px;font-size:clamp(9px,2.6vh,14px)}
+.pb.g .gz b,.pb.g .gc b{font:600 clamp(7px,2vh,11px)/1 Outfit,sans-serif;letter-spacing:0}
+.pb.g .zu,.pb.g .zd{left:50%;transform:translateX(-50%);flex-direction:column}
+.pb.g .zu{top:6%}.pb.g .zd{bottom:6%;flex-direction:column-reverse}
+.pb.g .zl,.pb.g .zr{top:50%;transform:translateY(-50%);flex-direction:column}
+.pb.g .zl{left:2%}.pb.g .zr{right:2%;flex-direction:column-reverse}
+.pb.g .zl b,.pb.g .zr b{font-size:clamp(6px,1.65vh,9.5px);letter-spacing:-.2px}
+body.touch #padR{justify-content:flex-end;padding-bottom:max(3vh,env(safe-area-inset-bottom))}
+.pb.g .gc{position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;background:#c4126a;border:2px solid #fff5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;font-size:clamp(14px,3.6vh,22px)}
+.pb.g[data-z=indie] .gc{background:#ff2e93;border-color:#fff}
+body.inplay .pb.g .gz b,body.inplay .pb.g .gc b{display:none}
+body.inplay .pb.g .gz{font-size:clamp(11px,3.2vh,17px)}
 .pb.s{background:linear-gradient(135deg,#22e0ff,#8af6ff);box-shadow:0 0 18px #22e0ff88}
 .pad small{white-space:nowrap;font:500 15px Teko,sans-serif;color:#fff9;letter-spacing:1px;margin-top:-3vh}
 </style>
@@ -130,7 +144,7 @@ body.touch .pad{display:flex}
   <div class="pad" id="padR">
     <button class="pb s" data-act="spin">SPIN</button>
     <button class="pb f" data-act="flip">FLIP</button>
-    <button class="pb g" data-act="grab"><span class="gl">GRAB</span><i class="ga u">▲</i><i class="ga d">▼</i><i class="ga l">◀</i><i class="ga r">▶</i></button>
+    <button class="pb g" data-act="grab"><i class="gh"></i><i class="gz zu">▲<b>SUPERMAN</b></i><i class="gz zr"><b>CRAIL</b>▶</i><i class="gz zd"><b>METHOD</b>▼</i><i class="gz zl">◀<b>SEATBELT</b></i><span class="gc"><span class="gl">GRAB</span><b>indie</b></span></button>
       </div>
 </div>
 
@@ -154,7 +168,7 @@ const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window)
 document.body.classList.toggle('touch',isTouch);
 const K=isTouch?{jump:'JUMP',spin:'SPIN',flip:'FLIP',grab:'GRAB'}:{jump:'SPACE',spin:'K',flip:'L',grab:'J'};
 $('keys').textContent=isTouch
-  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB (swipe GRAB for Superman, Crail, Seatbelt, Method). Land on rails to grind, then trick off them for a combo.'
+  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB (press GRAB top, sides or bottom for Superman, Crail, Seatbelt, Method). Land on rails to grind, then trick off them for a combo.'
   :'SPACE jump (hold to go higher) · K spin · L flip · J grab (hold, + arrows for Superman/Crail/Seatbelt/Method) · land on rails to grind, trick off them for a combo · P pause';
 
 const store={get(k,d){try{const v=localStorage.getItem('ssg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -189,8 +203,8 @@ function cfg(l){return{target:l===0?300:450+l*150,speed:260+Math.min(l,12)*35,ra
   minGap:Math.max(300,640-l*50),varGap:Math.max(200,420-l*20)}}
 const TIPS={
  0:[{d:0,t:`Tap ${K.jump} to hop over the birds`},{d:70,t:`Hold ${K.jump} to jump higher`},{d:120,t:`In the air, tap ${K.spin} for a 360`},{d:180,t:`Tap ${K.flip} in the air for a backflip`},{d:240,t:`Hold ${K.grab} in the air, let go before you land`}],
- 1:[{d:0,t:'Land on the pink rail to grind it'},{d:60,t:`Hold ${K.jump} to clear the fishing boats`},{d:130,t:'Grab onto a rail, grind, then trick off it: one big combo'},{d:200,t:isTouch?'Hold GRAB and swipe up for a Superman!':'Hold J and press Up for a Superman!'}],
- 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:45,t:isTouch?'Swipe GRAB: up Superman, right Crail, left Seatbelt, down Method':'Hold J + arrows: up Superman, right Crail, left Seatbelt, down Method'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
+ 1:[{d:0,t:'Land on the pink rail to grind it'},{d:60,t:`Hold ${K.jump} to clear the fishing boats`},{d:130,t:'Grab onto a rail, grind, then trick off it: one big combo'},{d:200,t:isTouch?'Press the top of GRAB for a Superman!':'Hold J and press Up for a Superman!'}],
+ 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:45,t:isTouch?'Press GRAB top for Superman, sides for Crail/Seatbelt, bottom for Method':'Hold J + arrows: up Superman, right Crail, left Seatbelt, down Method'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
  3:[{d:0,t:'Rail stairs: pop from each rail up to the next one'},{d:120,t:`Hold ${K.jump} to get up on the pier and grind`}],
  5:[{d:0,t:'Three-rail stairs now. Keep climbing!'}]
 };
@@ -371,13 +385,14 @@ document.querySelectorAll('[data-act]').forEach(b=>{
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
-{const gb=document.querySelector('[data-act="grab"]'),gl=gb&&gb.querySelector('.gl');
-  if(gb&&gl){let sx=0,sy=0;
-    setGrab=g=>{inp.gtype=g;gl.textContent=g==='indie'?'GRAB':GRABS[g].name;gb.classList.toggle('long',g!=='indie')};
-    gb.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;setGrab('indie')});
-    gb.addEventListener('pointermove',e=>{if(!inp.grab)return;const dx=e.clientX-sx,dy=e.clientY-sy;
-      if(Math.hypot(dx,dy)<gb.offsetWidth*.22)return setGrab('indie');
-      setGrab(Math.abs(dy)>Math.abs(dx)?(dy<0?'superman':'method'):(dx>0?'crail':'seatbelt'))});}}
+{const gb=document.querySelector('[data-act="grab"]');
+  if(gb){
+    setGrab=g=>{inp.gtype=g;gb.dataset.z=inp.grab?g:''};
+    const zoneAt=e=>{const r=gb.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      if(Math.hypot(dx,dy)<r.width*.25)return 'indie';
+      return Math.abs(dy)>Math.abs(dx)?(dy<0?'superman':'method'):(dx>0?'crail':'seatbelt')};
+    gb.addEventListener('pointerdown',e=>setGrab(zoneAt(e)));
+    gb.addEventListener('pointermove',e=>{if(inp.grab)setGrab(zoneAt(e))});}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();act('jump',true)});
 cv.addEventListener('pointerup',()=>act('jump',false));
 document.addEventListener('pointerdown',initAudio,{once:false});
@@ -752,7 +767,7 @@ let last=performance.now();
 function loop(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;
   if(mode==='play')update(dt);else if(mode!=='paused')idle(dt);
-  render();requestAnimationFrame(loop);
+  render();const ip=mode==='play';if(document.body.classList.contains('inplay')!==ip)document.body.classList.toggle('inplay',ip);requestAnimationFrame(loop);
 }
 const startLoop=()=>requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(startLoop,startLoop);else startLoop();
