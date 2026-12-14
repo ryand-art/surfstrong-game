@@ -295,9 +295,12 @@ function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^es/i.te
   const e=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));enVoice=e.find(x=>/en[-_]US/i.test(x.lang))||e[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 // Trick comments only every 3 to 5 tricks, so Jerson isn't talking after every move
-let trickTalk=3+Math.floor(Math.random()*3);
+let trickTalk=8+Math.floor(Math.random()*5),lastChat=-99;
 function say(kind,force){
-  if(kind==='trick'||kind==='big'||kind==='grind'||kind==='close'){if(--trickTalk>0)return;trickTalk=3+Math.floor(Math.random()*3);force=true}
+  // About 80% less chatter: tricks every 8 to 12, at least 15 seconds between casual lines, every crash still gets a line
+  const nowC=performance.now()/1000;
+  if(kind==='trick'||kind==='big'||kind==='grind'||kind==='close'){if(--trickTalk>0)return;trickTalk=8+Math.floor(Math.random()*5)}
+  if(kind==='trick'||kind==='big'||kind==='grind'||kind==='close'||kind==='ride'||kind==='shark'){if(nowC-lastChat<15)return;lastChat=nowC;force=true}
   const now=performance.now()/1000;if(!force&&now-lastSay<1.1)return;lastSay=now;
   const list=SAY[kind],txt=list[Math.floor(Math.random()*list.length)];
   callout={t:txt,life:1.3,big:kind==='big'||kind==='done'};
@@ -471,7 +474,7 @@ function respawn(){
 function spawn(){
   const type=C.pool[Math.floor(Math.random()*C.pool.length)];
   const o={type,x:W0+40,seed:Math.random()*6,done:false};
-  if(type==='shark'&&Math.random()<.45)say('shark');
+  if(type==='shark'&&Math.random()<.2)say('shark');
   if(type==='bird')o.w=46;else if(type==='shark')o.w=70;else if(type==='panga')o.w=124;
   else if(type==='rail'){o.w=240+Math.random()*160;o.top=WATER-74}
   else if(type==='longrail'){o.type='rail';o.w=720+Math.random()*300;o.top=WATER-74-Math.floor(Math.random()*2)*40}
@@ -502,7 +505,7 @@ function update(dt){
   if(tl&&tipIdx<tl.length&&dist>=tl[tipIdx].d){tip={t:tl[tipIdx].t,life:4};tipIdx++}
   if(tip&&(tip.life-=dt)<=0)tip=null;
   if(!halfSaid&&dist>=C.target*.55){halfSaid=true;say('go')}
-  if((rideCheer-=dt)<=0){rideCheer=10+Math.random()*12;if(P.state==='ride'&&P.inv<=0)say('ride')}
+  if((rideCheer-=dt)<=0){rideCheer=40+Math.random()*30;if(P.state==='ride'&&P.inv<=0)say('ride')}
 
   if(P.state==='ride'){
     P.y=waterY(SX);
