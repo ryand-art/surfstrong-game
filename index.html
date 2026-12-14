@@ -57,6 +57,27 @@ body.touch #padR{justify-content:flex-end;padding-bottom:max(3vh,env(safe-area-i
 .pb.g[data-z=indie] .gc{background:#ff2e93;border-color:#fff}
 body.inplay .pb.g .gz b,body.inplay .pb.g .gc b{display:none}
 body.inplay .pb.g .gz{font-size:clamp(11px,3.2vh,17px)}
+.pb.f{background:linear-gradient(135deg,#ff9500,#ff7ac0);box-shadow:0 0 18px #ff950088;color:#fff}
+.pb.f{position:relative;overflow:hidden;width:min(17vw,32vh,146px);padding:0;background:#ffb52e;background-image:conic-gradient(from 45deg,#fff6 0 1.2deg,transparent 1.2deg 90deg,#fff6 90deg 91.2deg,transparent 91.2deg 180deg,#fff6 180deg 181.2deg,transparent 181.2deg 270deg,#fff6 270deg 271.2deg,transparent 271.2deg)}
+.pb.f.on{transform:none;filter:none}
+.pb.f .gh{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.pb.f[data-z=rodeo] .gh{background:conic-gradient(from -45deg,#fff8 0 90deg,transparent 90deg)}
+.pb.f[data-z=frontflip] .gh{background:conic-gradient(from 45deg,#fff8 0 90deg,transparent 90deg)}
+.pb.f[data-z=cork] .gh{background:conic-gradient(from 135deg,#fff8 0 90deg,transparent 90deg)}
+.pb.f[data-z=wildcat] .gh{background:conic-gradient(from 225deg,#fff8 0 90deg,transparent 90deg)}
+.pb.f .gz{position:absolute;font-style:normal;color:#fff;line-height:1;pointer-events:none;display:flex;align-items:center;gap:1px;font-size:clamp(9px,2.6vh,14px)}
+.pb.f .gz b,.pb.f .gc b{font:600 clamp(7px,2vh,11px)/1 Outfit,sans-serif;letter-spacing:0}
+.pb.f .zu,.pb.f .zd{left:50%;transform:translateX(-50%);flex-direction:column}
+.pb.f .zu{top:6%}.pb.f .zd{bottom:6%;flex-direction:column-reverse}
+.pb.f .zl,.pb.f .zr{top:50%;transform:translateY(-50%);flex-direction:column}
+.pb.f .zl{left:2%}.pb.f .zr{right:2%;flex-direction:column-reverse}
+.pb.f .zl b,.pb.f .zr b{font-size:clamp(6px,1.65vh,9.5px);letter-spacing:-.2px}
+.pb.f .gc{position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;background:#b86a00;border:2px solid #fff5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;font-size:clamp(14px,3.6vh,22px)}
+.pb.f[data-z=flip] .gc{background:#ff9500;border-color:#fff}
+body.inplay .pb.f .gz b,body.inplay .pb.f .gc b{display:none}
+body.inplay .pb.f .gz{font-size:clamp(11px,3.2vh,17px)}
+.pb.g,.pb.f{width:min(16vw,29vh,138px)}
+body.touch #padR .pb.s{width:min(12vw,20vh,96px)}
 .pb.s{background:linear-gradient(135deg,#22e0ff,#8af6ff);box-shadow:0 0 18px #22e0ff88}
 .pad small{white-space:nowrap;font:500 15px Teko,sans-serif;color:#fff9;letter-spacing:1px;margin-top:-3vh}
 </style>
@@ -143,7 +164,7 @@ body.inplay .pb.g .gz{font-size:clamp(11px,3.2vh,17px)}
 
   <div class="pad" id="padR">
     <button class="pb s" data-act="spin">SPIN</button>
-    <button class="pb f" data-act="flip">FLIP</button>
+    <button class="pb f" data-act="flip"><i class="gh"></i><i class="gz zu">▲<b>RODEO</b></i><i class="gz zr"><b>FRONT</b>▶</i><i class="gz zd"><b>CORK</b>▼</i><i class="gz zl">◀<b>WILDCAT</b></i><span class="gc"><span class="gl">FLIP</span><b>backflip</b></span></button>
     <button class="pb g" data-act="grab"><i class="gh"></i><i class="gz zu">▲<b>SUPERMAN</b></i><i class="gz zr"><b>CRAIL</b>▶</i><i class="gz zd"><b>METHOD</b>▼</i><i class="gz zl">◀<b>SEATBELT</b></i><span class="gc"><span class="gl">GRAB</span><b>indie</b></span></button>
       </div>
 </div>
@@ -168,8 +189,8 @@ const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window)
 document.body.classList.toggle('touch',isTouch);
 const K=isTouch?{jump:'JUMP',spin:'SPIN',flip:'FLIP',grab:'GRAB'}:{jump:'SPACE',spin:'K',flip:'L',grab:'J'};
 $('keys').textContent=isTouch
-  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB (press GRAB top, sides or bottom for Superman, Crail, Seatbelt, Method). Land on rails to grind, then trick off them for a combo.'
-  :'SPACE jump (hold to go higher) · K spin · L flip · J grab (hold, + arrows for Superman/Crail/Seatbelt/Method) · land on rails to grind, trick off them for a combo · P pause';
+  ?'Left thumb: JUMP (hold to go higher). Right thumb: SPIN, FLIP and GRAB. Press the top, sides or bottom of FLIP for Rodeo, Frontflip, Wildcat or Cork, and of GRAB for Superman, Crail, Seatbelt or Method. Land on rails to grind, then trick off them for a combo.'
+  :'SPACE jump (hold to go higher) · K spin · L flip (Shift + arrows for Rodeo/Frontflip/Wildcat/Cork) · J grab (hold, + arrows for Superman/Crail/Seatbelt/Method) · land on rails to grind, trick off them for a combo · P pause';
 
 const store={get(k,d){try{const v=localStorage.getItem('ssg_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem('ssg_'+k,JSON.stringify(v))}catch(e){}}};
@@ -204,7 +225,7 @@ function cfg(l){return{target:l===0?300:450+l*150,speed:260+Math.min(l,12)*35,ra
 const TIPS={
  0:[{d:0,t:`Tap ${K.jump} to hop over the birds`},{d:70,t:`Hold ${K.jump} to jump higher`},{d:120,t:`In the air, tap ${K.spin} for a 360`},{d:180,t:`Tap ${K.flip} in the air for a backflip`},{d:240,t:`Hold ${K.grab} in the air, let go before you land`}],
  1:[{d:0,t:'Land on the pink rail to grind it'},{d:60,t:`Hold ${K.jump} to clear the fishing boats`},{d:130,t:'Grab onto a rail, grind, then trick off it: one big combo'},{d:200,t:isTouch?'Press the top of GRAB for a Superman!':'Hold J and press Up for a Superman!'}],
- 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:45,t:isTouch?'Press GRAB top for Superman, sides for Crail/Seatbelt, bottom for Method':'Hold J + arrows: up Superman, right Crail, left Seatbelt, down Method'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
+ 2:[{d:0,t:'Sharks ahead. Jump them!'},{d:150,t:isTouch?'Tap FLIP top for a Rodeo, sides for Frontflip/Wildcat, bottom for a Cork':'Shift + arrows: Up Rodeo, Right Frontflip, Left Wildcat, Down Cork'},{d:45,t:isTouch?'Press GRAB top for Superman, sides for Crail/Seatbelt, bottom for Method':'Hold J + arrows: up Superman, right Crail, left Seatbelt, down Method'},{d:90,t:'Long rails: pop up, trick, land back on the rail'}],
  3:[{d:0,t:'Rail stairs: pop from each rail up to the next one'},{d:120,t:`Hold ${K.jump} to get up on the pier and grind`}],
  5:[{d:0,t:'Three-rail stairs now. Keep climbing!'}]
 };
@@ -219,6 +240,21 @@ const inp={jump:false,grab:false,gtype:'indie'};
 const GRABS={indie:{name:'INDIE',mult:1},superman:{name:'SUPERMAN',mult:1.8},crail:{name:'CRAIL',mult:1.35},seatbelt:{name:'SEATBELT',mult:1.35},method:{name:'METHOD',mult:1.25}};
 const GDIR={ArrowUp:'superman',KeyW:'superman',ArrowDown:'method',KeyS:'method',ArrowLeft:'seatbelt',KeyA:'seatbelt',ArrowRight:'crail',KeyD:'crail'};
 let setGrab=g=>{inp.gtype=g};
+const FLIPS={flip:{name:'BACKFLIP',pts:700},frontflip:{name:'FRONTFLIP',pts:750},cork:{name:'CORK',pts:850},wildcat:{name:'WILDCAT',pts:900},rodeo:{name:'RODEO',pts:1000}};
+const FDIR={ArrowUp:'rodeo',ArrowDown:'cork',ArrowRight:'frontflip',ArrowLeft:'wildcat'};
+inp.ftype='flip';
+// Pose for the aerial in progress: each tap is one full rotation of its own type
+function flipPose(){
+  const q=P.state==='air'&&P.air&&P.air.fq;
+  if(!q||!q.length)return{rot:-P.flip,spin:0,roll:0};
+  const i=Math.min(Math.floor(P.flip/360),q.length-1),l=P.flip-i*360,ty=q[i],r=l*Math.PI/180;
+  if(ty==='frontflip')return{rot:l,spin:0,roll:0};
+  if(ty==='rodeo')return{rot:-l,spin:l/2,roll:0};
+  if(ty==='wildcat')return{rot:-Math.sin(r)*25,spin:0,roll:l};
+  if(ty==='cork')return{rot:-Math.sin(r)*45,spin:l,roll:0};
+  return{rot:-l,spin:0,roll:0};
+}
+
 const stars=Array.from({length:80},()=>({x:Math.random()*W0,y:Math.random()*(HZ-30),r:Math.random()*1.4+.3,p:Math.random()*6}));
 const waterY=x=>WATER+Math.sin(x*.011+t*1.8)*5;
 
@@ -381,7 +417,7 @@ refreshMenu();
 function act(a,down){
   if(a==='jump'){inp.jump=down;if(down&&mode==='play'&&(P.state==='ride'||P.state==='grind'))doJump()}
   else if(a==='spin'){if(down&&mode==='play'&&P.state==='air'){P.spinT+=360;sfx.spin()}}
-  else if(a==='flip'){if(down&&mode==='play'&&P.state==='air'){P.flipT+=360;sfx.spin()}}
+  else if(a==='flip'){if(down&&mode==='play'&&P.state==='air'){P.flipT+=360;if(P.air)(P.air.fq||(P.air.fq=[])).push(inp.ftype||'flip');sfx.spin()}}
   else if(a==='grab'){inp.grab=down;if(!down)setGrab('indie')}
 }
 document.querySelectorAll('[data-act]').forEach(b=>{
@@ -399,6 +435,13 @@ document.querySelectorAll('[data-act]').forEach(b=>{
       return Math.abs(dy)>Math.abs(dx)?(dy<0?'superman':'method'):(dx>0?'crail':'seatbelt')};
     gb.addEventListener('pointerdown',e=>setGrab(zoneAt(e)));
     gb.addEventListener('pointermove',e=>{if(inp.grab)setGrab(zoneAt(e))});}}
+{const fb=document.querySelector('[data-act="flip"]');
+  if(fb){
+    const zoneAt=e=>{const r=fb.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+      if(Math.hypot(dx,dy)<r.width*.25)return 'flip';
+      return Math.abs(dy)>Math.abs(dx)?(dy<0?'rodeo':'cork'):(dx>0?'frontflip':'wildcat')};
+    // Runs before the button's own press handler, so the tap fires the right aerial
+    document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-act="flip"]')){inp.ftype=zoneAt(e);fb.dataset.z=inp.ftype;clearTimeout(fb._zt);fb._zt=setTimeout(()=>{fb.dataset.z=''},260)}},true);}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();act('jump',true)});
 cv.addEventListener('pointerup',()=>act('jump',false));
 document.addEventListener('pointerdown',initAudio,{once:false});
@@ -408,7 +451,8 @@ addEventListener('keydown',e=>{
   if((e.code==='Space'||e.code==='Enter')&&mode!=='play'){const b=document.querySelector('.ov.on .btn');if(b){e.preventDefault();b.click()}return}
   if(e.code==='KeyP'||e.code==='Escape'){mode==='play'?pause():resume();return}
   if(inp.grab&&GDIR[e.code]){e.preventDefault();setGrab(GDIR[e.code]);return}
-  const a=KEYMAP[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;act(a,true);
+  if(e.shiftKey&&FDIR[e.code]){e.preventDefault();if(!e.repeat){inp.ftype=FDIR[e.code];act('flip',true)}return}
+  const a=KEYMAP[e.code];if(!a)return;e.preventDefault();if(e.repeat)return;if(a==='flip')inp.ftype='flip';act(a,true);
 });
 addEventListener('keyup',e=>{if(inp.grab&&GDIR[e.code])return;const a=KEYMAP[e.code];if(a&&a!=='spin')act(a,false)});
 
@@ -445,7 +489,8 @@ function land(o){
 function bank(spins,flips,quiet){
   const a=P.air||{grab:0,clears:[]},names=[];let pts=0;
   if(spins>0){pts+=500*spins;names.push(spins===1?'360':(spins*360)+'')}
-  if(flips>0){pts+=700*flips;names.push(flips===1?'BACKFLIP':flips===2?'DOUBLE BACKFLIP':flips+'X BACKFLIP')}
+  if(flips>0){const fq=(a.fq&&a.fq.length?a.fq:[]).slice(0,flips);while(fq.length<flips)fq.push('flip');const cnt={};fq.forEach(f=>cnt[f]=(cnt[f]||0)+1);
+    Object.keys(cnt).forEach(f=>{const F=FLIPS[f]||FLIPS.flip,n=cnt[f];pts+=F.pts*n;names.push(n===1?F.name:n===2?'DOUBLE '+F.name:n+'X '+F.name)})}
   if(a.grab>.15){const gt=a.gt||{indie:a.grab},top=Object.keys(gt).sort((x,y)=>gt[y]-gt[x])[0]||'indie',G=GRABS[top]||GRABS.indie;pts+=Math.round((150+a.grab*400)*G.mult);names.push(G.name)}
   a.clears.forEach(c=>{pts+=150;names.push(CLEAR[c])});
   P.air={grab:0,clears:[]};
@@ -695,9 +740,9 @@ function drawHead(hx,hd,skin){
 }
 function arm(pts,skin){ctx.strokeStyle=skin;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);ctx.stroke();circ(pts[pts.length-2],pts[pts.length-1],3.5,skin)}
 // grab: false (riding), or 'indie' | 'superman' | 'crail' | 'seatbelt' | 'method'
-function drawJerson(x,y,rot,grab,alpha,spin=0){
+function drawJerson(x,y,rot,grab,alpha,spin=0,roll=0){
   const skin='#b06a3b';
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y-34);ctx.rotate(rot*Math.PI/180);if(spin){const k=Math.cos(spin*Math.PI/180);ctx.scale(Math.abs(k)<.12?(k<0?-.12:.12):k,1)}ctx.translate(0,34);
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y-34);ctx.rotate(rot*Math.PI/180);if(spin){const k=Math.cos(spin*Math.PI/180);ctx.scale(Math.abs(k)<.12?(k<0?-.12:.12):k,1)}if(roll){const k2=Math.cos(roll*Math.PI/180);ctx.scale(1,Math.abs(k2)<.12?(k2<0?-.12:.12):k2)}ctx.translate(0,34);
   ctx.lineCap='round';ctx.lineJoin='round';
   if(grab==='superman'){
     // Feet off the board, body stretched out flat above it, both hands on the nose
@@ -763,7 +808,7 @@ function render(){
   if(playing)for(const o of objs){if(o.type==='bird')drawBird(o);else if(o.type==='shark')drawShark(o);else if(o.type==='panga')drawPanga(o)}
   drawCurl();
   const blink=P.inv>0&&Math.floor(t*12)%2===0;
-  drawJerson(SX,P.y,-P.flip,((mode==='play'||mode==='paused')&&P.state==='air'&&inp.grab)?inp.gtype:false,blink?.35:1,P.spin);
+  {const fp=flipPose();drawJerson(SX,P.y,fp.rot,((mode==='play'||mode==='paused')&&P.state==='air'&&inp.grab)?inp.gtype:false,blink?.35:1,P.spin+fp.spin,fp.roll)}
   for(const p of parts){ctx.globalAlpha=Math.max(0,p.life/p.max);circ(p.x,p.y,p.r,p.c)}
   ctx.globalAlpha=1;
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*1.5);txt(p.text,p.x,p.y,26,p.color);ctx.globalAlpha=1}
